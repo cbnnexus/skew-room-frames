@@ -1,4 +1,4 @@
-# Skew Room frames of types 17^5, 19^5, 23^5, 29^5, 31^5 and 6^4
+# Skew Room frames with five holes of sizes 17, 19, 23, 29 and 31 and four holes of sizes 6 and 14
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
@@ -9,7 +9,7 @@ Theorem 1.4 of [D. R. Stinson, In the frame, Bulletin of the ICA 98 (2023), 60�
 1. u = 4 and t ≡ 2 (mod 4);
 2. u = 5 and t in {17, 19, 23, 29, 31}.
 
-This repository gives explicit skew Room frames of types 17^5, 19^5, 23^5, 29^5 and 31^5, which are all the cases in item 2, and an explicit skew Room frame of type 6^4, which by the inflation described below gives a skew Room frame of type t^4 for every t ≡ 6 (mod 12). Together with the theorem, the only types left undecided are t^4 with t ≡ 2 or 10 (mod 12), t ≥ 10. We have not found any of these frames in the literature we could reach, and we make no claim of priority.
+The five starter pairs below settle every case in item 2. For four holes, the two arrays and the inflation proof give every positive odd multiple of 6 or 14 as a hole size. Among the possible exceptions in item 1, this leaves t >= 10 congruent to 2 modulo 4 and divisible by neither 3 nor 7, starting with 10, 22, 26, 34 and 38. We make no claim of priority.
 
 | Type | Side | Filled cells | File | Given as |
 |---|---:|---:|---|---|
@@ -19,10 +19,16 @@ This repository gives explicit skew Room frames of types 17^5, 19^5, 23^5, 29^5 
 | 29^5 | 145 | 8,410 | `starters_t5.json` | two skew-orthogonal frame starters in Z_145, S2 = 59 · S1 |
 | 31^5 | 155 | 9,610 | `starters_t5.json` | two skew-orthogonal frame starters in Z_155, S2 = 94 · S1 |
 | 6^4 | 24 | 216 | `frame_6_4.json` | the full 24 x 24 array |
+| 14^4 | 56 | 1,176 | `frame_14_4.json` | the full 56 x 56 array |
 
 ## Reproduction
 
-Run `python -I -S check_room_frame.py` with Python 3.8 or later. It uses only the standard library, takes under a minute and ends with `ALL PASS`.
+Run both commands from this directory with Python 3.8 or later. Each uses only the standard library and ends with `ALL PASS`.
+
+```sh
+python -I -S check_room_frame.py
+python -I -S check_14.py
+```
 
 `check_room_frame.py` tests an array against the definition above, point by point: the holes partition the symbols, every filled cell holds two different symbols from two different holes and lies outside the holes, every row and every column holds each symbol outside its own hole exactly once, every pair of symbols from different holes occurs in exactly one cell, and for every r and c in different holes exactly one of the cells (r, c) and (c, r) is filled. Run without arguments it
 
@@ -30,6 +36,8 @@ Run `python -I -S check_room_frame.py` with Python 3.8 or later. It uses only th
 2. for each of the five entries of `starters_t5.json`, tests that S1 and S2 are frame starters and skew-orthogonal (the definitions are recalled below), develops the 5t x 5t array and tests that array against the definition;
 3. tests the array of `frame_6_4.json` against the definition, and its symmetry of order 3;
 4. inflates that array by s = 3, 4, 5, 7, 9 and 11 and tests the resulting arrays of types 18^4, 24^4, 30^4, 42^4, 54^4 and 66^4 against the definition.
+
+`check_14.py` checks the 14^4 array directly, verifies all 21 elements of the subgroup below and checks the full inflated arrays for s = 1, 3, 5, 7, 9, 11 and 15. Its controls include a row swap that preserves all line and pair counts but breaks skewness. The earlier checkers can also test the new array with `--frame frame_14_4.json`.
 
 `python -I -S check_room_frame.py --export frames` writes the five 5t x 5t arrays as `frames/frame_17_5.json`, ..., `frames/frame_31_5.json`, in the format of `frame_6_4.json`.
 
@@ -47,7 +55,16 @@ Each entry of `starters_t5.json` gives `t`, `u` = 5, `g` = 5t, the pairs `S1` an
 
 `frame_6_4.json` gives `holes`, the four sets {0, ..., 5}, {6, ..., 11}, {12, ..., 17}, {18, ..., 23}, and `array`, a list of 24 rows of 24 cells; `array[r][c]` is `null` or the pair in row r and column c. The permutation that sends x to x + 6 (mod 18) for x ≤ 17 and acts on the last hole as (18 19 20)(21 22 23) maps the frame to itself, when applied to rows, columns and symbols together.
 
-## Inflation: types (6s)^4
+## The frame of type 14^4
+
+`frame_14_4.json` uses the same array convention with holes 0-13, 14-27, 28-41 and 42-55. Write a point as 14h + 7e + a, with h in {0, 1, 2, 3}, e in {0, 1} and a modulo 7. The following two permutations generate a group of order 21 preserving the array when applied to the row, column and both symbols together.
+
+* Add 1 to a.
+* Double a and apply the cycle (0 1 2) to h, fixing hole 3.
+
+The first permutation has order 7 and the second has order 3. Conjugation by the second squares the first. The 21 products of a power of the first followed by a power of the second are distinguished by their action on the holes and on a.
+
+## Inflation for both four-hole frames
 
 Let F be a skew Room frame of type t^u and let L1, L2 be two orthogonal Latin squares of side s on {0, ..., s − 1}. Replace every symbol x by the s symbols (x, k), and every hole by the set of copies of its symbols. For every filled cell (r, c) of F, holding {x, y} with x written first, put the pair {(x, L1(i, j)), (y, L2(i, j))} in the cell ((r, i), (c, j)), for all i and j. All other cells are empty. The result is a skew Room frame of type (st)^u:
 
@@ -55,17 +72,20 @@ Let F be a skew Room frame of type t^u and let L1, L2 be two orthogonal Latin sq
 * a symbol x outside the hole of r lies in exactly one cell (r, c) of row r of F. In row (r, i) the s cells that come from it hold (x, L1(i, j)) or (x, L2(i, j)) for j = 0, ..., s − 1, which is every copy of x once, because every row of a Latin square holds every entry once. The same holds for columns, because every column of a Latin square holds every entry once;
 * the pair {x, y} lies in exactly one cell of F, and the s^2 cells that come from it hold {(x, a), (y, b)} for (a, b) = (L1(i, j), L2(i, j)), which is every (a, b) once, because L1 and L2 are orthogonal.
 
-Without the word skew this is Theorem 2.3 (inflation by MOLS) of the paper cited. For odd s, the squares L1(i, j) = i + j and L2(i, j) = i + 2j modulo s are orthogonal Latin squares. So the frame of type 6^4 gives a skew Room frame of type (6s)^4 for every odd s, and t = 6s runs through all t ≡ 6 (mod 12). (Two orthogonal Latin squares exist for every side s other than 2 and 6, so the same holds for even s other than 2 and 6; those types have t ≡ 0 (mod 4) and were known.)
+[Chen and Zhu, *On the existence of skew Room frames of type t^u*, Theorem 3.1](https://combinatorialpress.com/article/ars/Volume%20043/volume-43-paper-5.pdf#page=6) state skew inflation. Stinson's Theorem 2.3 states the ordinary version.
+
+For odd s take L1(i, j) = i + j and L2(i, j) = i + 2j modulo s. Each line is a permutation because 2 is invertible. The outputs a, b determine j = b - a and i = 2a - b, proving orthogonality. This gives t ≡ 6 (mod 12) from the first frame and t ≡ 14 (mod 28) from the second. The families overlap at t ≡ 42 (mod 84).
 
 ## Files
 
 * `starters_t5.json`: for each of the five types, `type`, `t`, `u`, `g`, `mu` and the two starters `S1`, `S2` as lists of pairs.
-* `frame_6_4.json`: the skew Room frame of type 6^4 as `holes` and `array`.
+* `frame_6_4.json` and `frame_14_4.json` contain the two four-hole frames as `holes` and `array`.
+* `check_14.py` checks the size-14 frame, the subgroup and sample inflations.
 * `check_room_frame.py`: the check from the definition described above, with its self-test, the development of the starters and the inflation.
 * `verify_skew_room_frame.py`: the second checker.
 
 ## Scope
 
-These are finite existence certificates for the six types named, and a short proof for the types (6s)^4. Nothing here concerns t^4 with t ≡ 2 or 10 (mod 12). The verification is an exhaustive count in Python, with no formal proof in a proof assistant. That the types were undecided rests on the paper cited above, as read on 26 December 2026, and on a search of arXiv, the web and GitHub the same day; the statement that no exception remains for u ≥ 5 is Theorem 1.4 of that paper together with the five frames here.
+The seven finite certificates and the inflation argument give the cases described above. The checks are exhaustive Python counts. The conclusion for u >= 5 uses Stinson's Theorem 1.4 together with the five starter pairs. The four-hole family remains incomplete here.
 
-**Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini and Claude. The frames were found by a Gemini session, which also wrote `verify_skew_room_frame.py`. A Claude session wrote its own checker from the definition (`check_room_frame.py`) and checked all six frames and the inflation directly. This repository is a public collection of certificates without external peer review.
+**Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. AI sessions produced the constructions, code, documentation and checks. Gemini found the five starter pairs and the size-6 frame and wrote `verify_skew_room_frame.py`. Claude checked those six constructions with `check_room_frame.py` and found the size-14 frame. GPT independently checked the size-14 frame and its inflation with `check_14.py`. This collection has no external peer review.
