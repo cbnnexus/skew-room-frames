@@ -400,10 +400,7 @@ def main(argv):
         return ok, info, cells, d["holes"]
     def as_set(pl):
         return {(r, c, min(x, y), max(x, y)) for r, c, x, y in pl}
-    for key, rel in (("10", "solutions/frame_10_4_z33.json"), ("10", "frame_10_4.json"),
-                     ("6", "release/skew-room-frames/frame_6_4.json"), ("6", "frame_6_4.json"),
-                     ("14", "release/skew-room-frames/frame_14_4.json"), ("14", "frame_14_4.json"),
-                     ("14", "solutions/skew_room_frame_14_4_f21.json")):
+    for key, rel in (("10", "frame_10_4.json"), ("6", "frame_6_4.json"), ("14", "frame_14_4.json")):
         path = os.path.join(here, rel)
         if not os.path.exists(path):
             continue
